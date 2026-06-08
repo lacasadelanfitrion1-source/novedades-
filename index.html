@@ -1,0 +1,1090 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Novel+ — Sistema de Novedades</title>
+<link href="https://fonts.googleapis.com/css2?family=DM+Serif+Display&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@tabler/icons-webfont@latest/dist/tabler-icons.min.css">
+<style>
+:root {
+  --brand:#1a3a5c; --brand-light:#e8f0f9;
+  --accent:#d4821a; --accent-light:#fdf3e3;
+  --danger:#c0392b; --danger-light:#fdecea;
+  --success:#1a7a4a; --success-light:#e8f7ef;
+  --warning:#b8860b; --warning-light:#fef9e7;
+  --info:#1565a8; --info-light:#e3f0fc;
+  --purple:#6d28d9; --purple-light:#ede9fe;
+  --teal:#0d7377; --teal-light:#d1faf5;
+  --neutral:#f5f4f0; --border:#ddd9ce;
+  --text:#1c1c1a; --text-muted:#6b6860;
+  --bg:#faf9f5; --white:#fff;
+  --shadow:0 2px 12px rgba(0,0,0,.07);
+  --radius:10px; --radius-sm:6px;
+}
+*{box-sizing:border-box;margin:0;padding:0}
+body{font-family:'DM Sans',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;font-size:15px;line-height:1.6}
+
+/* HEADER */
+header{background:var(--brand);color:#fff;padding:0 1.5rem;display:flex;align-items:center;justify-content:space-between;height:60px;position:sticky;top:0;z-index:100;box-shadow:0 2px 8px rgba(0,0,0,.18)}
+.hlogo{font-family:'DM Serif Display',serif;font-size:1.3rem;color:#fff}.hlogo span{color:#f0b866}
+.hbadge{background:rgba(255,255,255,.15);font-size:11px;padding:2px 9px;border-radius:20px;letter-spacing:.04em;text-transform:uppercase;font-weight:500}
+.hright{display:flex;align-items:center;gap:8px}
+.clock{font-size:13px;color:rgba(255,255,255,.8);letter-spacing:.04em}
+.btn-nueva{background:var(--accent);color:#fff;border:none;border-radius:var(--radius-sm);padding:7px 14px;font-size:13.5px;font-weight:500;cursor:pointer;display:flex;align-items:center;gap:5px;font-family:'DM Sans',sans-serif;transition:background .15s}
+.btn-nueva:hover{background:#c5730d}
+
+/* TABS */
+.tabs{background:var(--white);border-bottom:1px solid var(--border);display:flex;gap:0;padding:0 1.5rem;position:sticky;top:60px;z-index:90}
+.tab{padding:12px 18px;font-size:13.5px;font-weight:500;color:var(--text-muted);cursor:pointer;border-bottom:2px solid transparent;display:flex;align-items:center;gap:6px;transition:all .15s;white-space:nowrap}
+.tab:hover{color:var(--brand)}
+.tab.active{color:var(--brand);border-bottom-color:var(--brand)}
+.tab-badge{background:var(--danger);color:#fff;font-size:10px;padding:1px 6px;border-radius:20px;font-weight:600}
+
+/* LAYOUT */
+.main-wrap{max-width:1100px;margin:0 auto;padding:1.5rem;display:grid;grid-template-columns:1fr 290px;gap:1.5rem;align-items:start}
+.content-col{display:flex;flex-direction:column;gap:1rem}
+
+/* SEARCH */
+.search-bar{display:flex;align-items:center;gap:10px;background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:10px 16px;box-shadow:var(--shadow)}
+.search-bar i{font-size:18px;color:var(--text-muted)}
+.search-bar input{flex:1;border:none;background:transparent;font-family:'DM Sans',sans-serif;font-size:14px;color:var(--text);outline:none}
+
+/* SIDEBAR */
+.sidebar-panel{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden;position:sticky;top:108px}
+.panel-title{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--text-muted);padding:12px 14px 8px;border-bottom:1px solid var(--border);background:var(--neutral);display:flex;align-items:center;gap:6px}
+.stats-grid{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--border)}
+.stat-cell{background:var(--white);padding:10px 12px;text-align:center}
+.stat-num{font-size:20px;font-weight:600;color:var(--brand);display:block}
+.stat-label{font-size:10px;color:var(--text-muted);text-transform:uppercase;letter-spacing:.06em}
+.date-nav{padding:10px 12px;border-bottom:1px solid var(--border)}
+.date-nav label{font-size:11.5px;color:var(--text-muted);display:block;margin-bottom:4px}
+.date-nav input[type=date]{width:100%;border:1px solid var(--border);border-radius:var(--radius-sm);padding:6px 9px;font-family:'DM Sans',sans-serif;font-size:13px;color:var(--text);background:var(--bg)}
+.btn-hoy{margin-top:5px;width:100%;background:var(--brand-light);color:var(--brand);border:1px solid #c0d0e0;border-radius:var(--radius-sm);padding:5px 10px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.filter-list{list-style:none;padding:6px 0}
+.filter-list li{display:flex;align-items:center;justify-content:space-between;padding:7px 14px;cursor:pointer;font-size:13px;transition:background .1s;gap:6px}
+.filter-list li:hover{background:var(--neutral)}
+.filter-list li.active{background:var(--brand-light);color:var(--brand);font-weight:500}
+.fi-label{display:flex;align-items:center;gap:6px}
+.filter-count{background:var(--neutral);border-radius:20px;padding:1px 7px;font-size:11px;color:var(--text-muted)}
+.filter-list li.active .filter-count{background:#c5d8ed;color:var(--brand)}
+.export-area{padding:10px 12px;border-top:1px solid var(--border);display:flex;flex-direction:column;gap:6px}
+.btn-export{width:100%;background:var(--neutral);border:1px solid var(--border);border-radius:var(--radius-sm);padding:7px 10px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:5px;color:var(--text-muted);font-family:'DM Sans',sans-serif;transition:all .12s}
+.btn-export:hover{background:#e8e5de;color:var(--text)}
+.btn-tg-toggle{width:100%;background:#f0f8ff;border:1px solid #c5e0f5;border-radius:var(--radius-sm);padding:7px 10px;font-size:12.5px;cursor:pointer;display:flex;align-items:center;justify-content:center;gap:6px;color:#1a4a70;font-family:'DM Sans',sans-serif;transition:all .12s;font-weight:500}
+.btn-tg-toggle:hover{background:#229ED9;color:#fff;border-color:#229ED9}
+.btn-tg-toggle.conectado{background:#e8f7ef;border-color:#a8d8b8;color:var(--success)}
+.tg-dot-sm{width:7px;height:7px;border-radius:50%;background:#bbb;flex-shrink:0}
+.btn-tg-toggle.conectado .tg-dot-sm{background:var(--success)}
+
+/* CARDS */
+.date-group{margin-bottom:.5rem}
+.date-group-label{font-size:11.5px;font-weight:600;text-transform:uppercase;letter-spacing:.1em;color:var(--text-muted);padding:4px 0 8px;border-bottom:1.5px solid var(--border);margin-bottom:10px;display:flex;align-items:center;gap:8px}
+.date-group-label span{background:var(--brand);color:#fff;padding:1px 9px;border-radius:20px;font-size:10.5px}
+.card{background:var(--white);border:1px solid var(--border);border-radius:var(--radius);padding:14px 16px;box-shadow:var(--shadow);transition:box-shadow .15s,transform .1s;animation:fadeIn .25s ease;position:relative;overflow:hidden;margin-bottom:8px}
+.card::before{content:'';position:absolute;left:0;top:0;bottom:0;width:4px;border-radius:2px 0 0 2px}
+.card.tipo-incidente::before{background:var(--danger)}
+.card.tipo-nota::before{background:var(--info)}
+.card.tipo-turno::before{background:var(--accent)}
+.card.tipo-mantenimiento::before{background:var(--warning)}
+.card.tipo-visita::before{background:var(--success)}
+.card.tipo-limpieza::before{background:var(--teal)}
+.card:hover{box-shadow:0 4px 18px rgba(0,0,0,.1);transform:translateY(-1px)}
+.card-header{display:flex;align-items:flex-start;justify-content:space-between;margin-bottom:8px;gap:8px}
+.card-title-row{display:flex;align-items:center;gap:7px;flex-wrap:wrap}
+.card-title{font-size:14.5px;font-weight:600;color:var(--text)}
+.badge{font-size:11px;font-weight:500;padding:2px 8px;border-radius:20px;display:inline-flex;align-items:center;gap:3px}
+.badge-incidente{background:var(--danger-light);color:var(--danger)}
+.badge-nota{background:var(--info-light);color:var(--info)}
+.badge-turno{background:var(--accent-light);color:var(--accent)}
+.badge-mantenimiento{background:var(--warning-light);color:var(--warning)}
+.badge-visita{background:var(--success-light);color:var(--success)}
+.badge-limpieza{background:var(--teal-light);color:var(--teal)}
+.badge-prioridad{font-size:10.5px;font-weight:600;padding:2px 7px;border-radius:20px;text-transform:uppercase;letter-spacing:.04em}
+.badge-alta{background:#fde8e6;color:#c0392b}
+.badge-media{background:#fef3e2;color:#b8860b}
+.badge-baja{background:#e8f7ef;color:#1a7a4a}
+.card-meta{font-size:12px;color:var(--text-muted);display:flex;align-items:center;gap:4px;flex-shrink:0}
+.card-body{font-size:13.5px;color:#3a3835;line-height:1.7;margin-bottom:9px;white-space:pre-wrap}
+.card-footer{display:flex;align-items:center;justify-content:space-between;font-size:12px;color:var(--text-muted);border-top:1px solid var(--border);padding-top:7px;gap:8px}
+.card-footer-left{display:flex;align-items:center;gap:10px}
+.card-autor{display:flex;align-items:center;gap:4px;font-weight:500;color:var(--brand)}
+.avatar{width:20px;height:20px;border-radius:50%;background:var(--brand-light);color:var(--brand);font-size:9px;font-weight:600;display:flex;align-items:center;justify-content:center}
+.card-actions{display:flex;align-items:center;gap:4px}
+.btn-icon{background:transparent;border:none;cursor:pointer;color:var(--text-muted);font-size:14px;padding:4px 5px;border-radius:var(--radius-sm);transition:background .1s,color .1s;font-family:'DM Sans',sans-serif;display:flex;align-items:center;justify-content:center}
+.btn-icon:hover{background:var(--danger-light);color:var(--danger)}
+.btn-icon.edit:hover{background:var(--brand-light);color:var(--brand)}
+.btn-icon.resolve:hover{background:var(--success-light);color:var(--success)}
+.resolved-badge{font-size:11px;background:var(--success-light);color:var(--success);padding:2px 7px;border-radius:20px;font-weight:500}
+
+/* LIMPIEZA CARD ESPECIAL */
+.rooms-grid{display:flex;flex-wrap:wrap;gap:6px;margin:8px 0}
+.room-chip{display:flex;align-items:center;gap:5px;padding:4px 10px;border-radius:20px;font-size:12.5px;font-weight:500;border:1.5px solid;cursor:default;transition:all .2s}
+.room-chip.pendiente{background:#fff7ed;color:#b45309;border-color:#fed7aa}
+.room-chip.limpia{background:var(--success-light);color:var(--success);border-color:#86efac}
+.room-chip.limpia i{color:var(--success)}
+.btn-marcar-limpia{display:flex;align-items:center;gap:4px;background:var(--teal-light);color:var(--teal);border:1.5px solid #5eead4;border-radius:var(--radius-sm);padding:4px 10px;font-size:12px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:all .15s}
+.btn-marcar-limpia:hover{background:var(--teal);color:#fff}
+.progress-bar-wrap{height:5px;background:#e5e7eb;border-radius:10px;overflow:hidden;margin:6px 0}
+.progress-bar{height:100%;background:var(--teal);border-radius:10px;transition:width .4s ease}
+
+/* EMPTY */
+.empty{text-align:center;padding:3.5rem 2rem;color:var(--text-muted)}
+.empty i{font-size:38px;margin-bottom:10px;display:block;opacity:.3}
+
+/* MODAL */
+.modal-backdrop{position:fixed;inset:0;background:rgba(15,25,40,.55);z-index:200;display:none;align-items:center;justify-content:center;padding:1.5rem;backdrop-filter:blur(2px)}
+.modal-backdrop.open{display:flex}
+.modal{background:var(--white);border-radius:14px;padding:1.6rem;width:100%;max-width:560px;max-height:90vh;overflow-y:auto;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .22s ease}
+.modal-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1.2rem}
+.modal-title{font-family:'DM Serif Display',serif;font-size:1.25rem;color:var(--brand)}
+.modal-close{background:var(--neutral);border:none;border-radius:var(--radius-sm);width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;font-size:15px;color:var(--text-muted)}
+.modal-close:hover{background:var(--danger-light);color:var(--danger)}
+.form-group{margin-bottom:.9rem}
+.form-label{display:block;font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:4px}
+.form-control{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:8px 11px;font-family:'DM Sans',sans-serif;font-size:13.5px;color:var(--text);background:var(--bg);transition:border-color .15s;-webkit-appearance:none}
+.form-control:focus{outline:none;border-color:var(--brand);background:var(--white)}
+.form-row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+textarea.form-control{resize:vertical;min-height:90px}
+.modal-footer{display:flex;gap:8px;justify-content:flex-end;margin-top:1.2rem}
+.btn-cancel{background:var(--neutral);border:1px solid var(--border);border-radius:var(--radius-sm);padding:8px 16px;font-size:13.5px;cursor:pointer;color:var(--text-muted);font-family:'DM Sans',sans-serif;font-weight:500}
+.btn-submit{background:var(--brand);color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 20px;font-size:13.5px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;transition:background .12s;display:flex;align-items:center;gap:6px}
+.btn-submit:hover{background:#122b48}
+
+/* ROOMS SELECTOR */
+.rooms-selector{display:flex;flex-wrap:wrap;gap:6px;margin-top:6px}
+.room-btn{padding:5px 12px;border-radius:20px;border:1.5px solid var(--border);background:var(--neutral);color:var(--text-muted);font-size:12.5px;font-weight:500;cursor:pointer;transition:all .15s;font-family:'DM Sans',sans-serif}
+.room-btn.selected{background:var(--teal-light);color:var(--teal);border-color:#5eead4;font-weight:600}
+.room-add-row{display:flex;gap:6px;margin-top:6px}
+.room-add-row input{flex:1;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:6px 10px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--bg)}
+.room-add-row input:focus{outline:none;border-color:var(--teal)}
+.room-add-row button{background:var(--teal-light);border:1.5px solid #5eead4;color:var(--teal);border-radius:var(--radius-sm);padding:6px 12px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif;font-weight:500}
+
+/* TELEGRAM PANEL */
+.tg-panel{background:var(--white);border:1.5px solid #c5d8ed;border-radius:var(--radius);padding:1.4rem}
+.tg-panel.hidden{display:none}
+.tg-panel-header{display:flex;align-items:center;justify-content:space-between;margin-bottom:1rem}
+.tg-title-row{display:flex;align-items:center;gap:8px;font-weight:600;font-size:14.5px;color:var(--brand)}
+.tg-icon-badge{width:28px;height:28px;background:#229ED9;border-radius:50%;display:flex;align-items:center;justify-content:center;color:#fff;font-size:14px}
+.tg-status{display:flex;align-items:center;gap:5px;font-size:11.5px;font-weight:500;padding:3px 10px;border-radius:20px}
+.tg-status.ok{background:var(--success-light);color:var(--success)}
+.tg-status.off{background:var(--neutral);color:var(--text-muted);border:1px solid var(--border)}
+.tg-dot{width:7px;height:7px;border-radius:50%;flex-shrink:0}
+.tg-status.ok .tg-dot{background:var(--success)}
+.tg-status.off .tg-dot{background:#bbb}
+
+/* DESTINATARIOS POR ROL */
+.role-section{margin-bottom:1rem}
+.role-section-title{font-size:12px;font-weight:600;text-transform:uppercase;letter-spacing:.06em;color:var(--text-muted);margin-bottom:6px;display:flex;align-items:center;gap:5px}
+.role-chip{display:inline-flex;align-items:center;gap:4px;padding:2px 8px;border-radius:20px;font-size:11.5px;font-weight:500;margin-right:4px;margin-bottom:3px}
+.role-supervisor{background:var(--brand-light);color:var(--brand)}
+.role-mantenimiento{background:var(--warning-light);color:var(--warning)}
+.role-limpieza{background:var(--teal-light);color:var(--teal)}
+
+.dest-row{display:flex;gap:6px;align-items:center;margin-bottom:6px}
+.dest-row input{flex:1;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:7px 10px;font-family:'DM Sans',sans-serif;font-size:13px;background:var(--bg);color:var(--text)}
+.dest-row input:focus{outline:none;border-color:#229ED9;background:var(--white)}
+.dest-row input.name-input{max-width:130px}
+.btn-rm{background:var(--neutral);border:1px solid var(--border);border-radius:var(--radius-sm);width:28px;height:28px;cursor:pointer;display:flex;align-items:center;justify-content:center;color:var(--text-muted);font-size:13px;flex-shrink:0}
+.btn-rm:hover{background:var(--danger-light);color:var(--danger);border-color:#f0b0aa}
+.btn-add-dest{background:transparent;border:1.5px dashed var(--border);border-radius:var(--radius-sm);padding:5px 12px;font-size:12.5px;cursor:pointer;color:var(--text-muted);font-family:'DM Sans',sans-serif;width:100%;display:flex;align-items:center;justify-content:center;gap:5px;margin-top:2px;transition:all .12s}
+.btn-add-dest:hover{border-color:#229ED9;color:#229ED9;background:#f0f8ff}
+
+.tg-actions{display:flex;gap:8px;margin-top:1rem;flex-wrap:wrap}
+.btn-tg-save{background:var(--brand);color:#fff;border:none;border-radius:var(--radius-sm);padding:8px 16px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px}
+.btn-tg-save:hover{background:#122b48}
+.btn-tg-test{background:#e8f7ff;border:1.5px solid #229ED9;color:#229ED9;border-radius:var(--radius-sm);padding:8px 14px;font-size:13px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif;display:flex;align-items:center;gap:5px}
+.btn-tg-test:hover{background:#229ED9;color:#fff}
+.btn-tg-clear{background:transparent;border:1px solid var(--border);color:var(--text-muted);border-radius:var(--radius-sm);padding:8px 12px;font-size:13px;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-tg-clear:hover{background:var(--danger-light);color:var(--danger);border-color:#f0b0aa}
+.tg-help{background:#f0f8ff;border:1px solid #c5e0f5;border-radius:var(--radius-sm);padding:10px 13px;font-size:12.5px;color:#1a4a70;line-height:1.7;margin-top:10px}
+.tg-help ol{padding-left:15px;margin:5px 0}
+.tg-help a{color:#229ED9;text-decoration:none;font-weight:500}
+.tg-help code{background:#dbeafe;padding:1px 5px;border-radius:3px;font-size:11.5px}
+
+/* PASSWORD MODAL */
+.pwd-modal{background:var(--white);border-radius:14px;padding:2rem;width:100%;max-width:360px;box-shadow:0 20px 60px rgba(0,0,0,.2);animation:slideUp .22s ease;text-align:center}
+.pwd-modal i{font-size:36px;color:var(--brand);margin-bottom:12px;display:block}
+.pwd-modal h3{font-family:'DM Serif Display',serif;font-size:1.2rem;color:var(--brand);margin-bottom:6px}
+.pwd-modal p{font-size:13px;color:var(--text-muted);margin-bottom:16px}
+.pwd-modal input{width:100%;border:1.5px solid var(--border);border-radius:var(--radius-sm);padding:10px 14px;font-family:'DM Sans',sans-serif;font-size:15px;text-align:center;letter-spacing:.2em;margin-bottom:10px;background:var(--bg)}
+.pwd-modal input:focus{outline:none;border-color:var(--brand)}
+.pwd-error{color:var(--danger);font-size:12.5px;margin-bottom:8px;display:none}
+.btn-pwd{width:100%;background:var(--brand);color:#fff;border:none;border-radius:var(--radius-sm);padding:10px;font-size:14px;font-weight:500;cursor:pointer;font-family:'DM Sans',sans-serif}
+.btn-pwd:hover{background:#122b48}
+
+/* TOAST */
+.toast{position:fixed;bottom:22px;right:22px;background:var(--brand);color:#fff;padding:11px 18px;border-radius:var(--radius);font-size:13px;box-shadow:0 6px 24px rgba(0,0,0,.2);z-index:400;display:flex;align-items:center;gap:7px;transform:translateY(80px);opacity:0;transition:all .25s ease;max-width:320px}
+.toast.show{transform:translateY(0);opacity:1}
+.toast.success{background:var(--success)}
+.toast.error{background:var(--danger)}
+
+@keyframes fadeIn{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:translateY(0)}}
+@keyframes slideUp{from{opacity:0;transform:translateY(20px) scale(.97)}to{opacity:1;transform:translateY(0) scale(1)}}
+
+@media(max-width:720px){
+  .main-wrap{grid-template-columns:1fr}
+  .sidebar-panel{position:static}
+  .form-row{grid-template-columns:1fr}
+  .tabs{overflow-x:auto}
+  .tab{font-size:12px;padding:10px 12px}
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div style="display:flex;align-items:center;gap:10px">
+    <div class="hlogo">Novel<span>+</span></div>
+    <div class="hbadge">Sistema de Novedades</div>
+  </div>
+  <div class="hright">
+    <div class="clock" id="clock"></div>
+    <button class="btn-nueva" onclick="abrirModal()"><i class="ti ti-plus"></i> Nueva novedad</button>
+  </div>
+</header>
+
+<div class="tabs">
+  <div class="tab active" data-tab="novedades" onclick="cambiarTab('novedades')"><i class="ti ti-layout-list"></i> Novedades</div>
+  <div class="tab" data-tab="limpieza" onclick="cambiarTab('limpieza')"><i class="ti ti-sparkles"></i> Limpieza <span class="tab-badge" id="badge-limpieza" style="display:none">0</span></div>
+  <div class="tab" data-tab="mantenimiento" onclick="cambiarTab('mantenimiento')"><i class="ti ti-tool"></i> Mantenimiento <span class="tab-badge" id="badge-mant" style="display:none">0</span></div>
+</div>
+
+<div class="main-wrap">
+  <div class="content-col">
+
+    <!-- TG CONFIG PANEL -->
+    <div class="tg-panel hidden" id="tgPanel">
+      <div class="tg-panel-header">
+        <div class="tg-title-row">
+          <div class="tg-icon-badge"><i class="ti ti-brand-telegram"></i></div>
+          Notificaciones Telegram
+        </div>
+        <div class="tg-status off" id="tgStatusBadge"><span class="tg-dot"></span><span id="tgStatusTxt">Sin configurar</span></div>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">Token del Bot</label>
+        <input type="password" class="form-control" id="tgToken" placeholder="123456789:AABBcc...">
+      </div>
+
+      <div class="role-section">
+        <div class="role-section-title"><span class="role-chip role-supervisor">★ Supervisores</span> — reciben TODAS las novedades</div>
+        <div id="destSupervisores"></div>
+        <button class="btn-add-dest" onclick="addDest('supervisor')"><i class="ti ti-plus"></i> Agregar supervisor</button>
+      </div>
+
+      <div class="role-section">
+        <div class="role-section-title"><span class="role-chip role-mantenimiento">🔧 Mantenimiento</span> — recibe novedades de mantenimiento</div>
+        <div id="destMantenimiento"></div>
+        <button class="btn-add-dest" onclick="addDest('mantenimiento')"><i class="ti ti-plus"></i> Agregar persona de mantenimiento</button>
+      </div>
+
+      <div class="role-section">
+        <div class="role-section-title"><span class="role-chip role-limpieza">✨ Limpieza</span> — recibe tareas de limpieza de habitaciones</div>
+        <div id="destLimpieza"></div>
+        <button class="btn-add-dest" onclick="addDest('limpieza')"><i class="ti ti-plus"></i> Agregar persona de limpieza</button>
+      </div>
+
+      <div class="form-group">
+        <label class="form-label">¿Cuándo notificar a supervisores?</label>
+        <select class="form-control" id="tgCuando">
+          <option value="siempre">Siempre (toda novedad nueva)</option>
+          <option value="alta">Solo prioridad alta</option>
+          <option value="alta_media">Alta y media</option>
+          <option value="incidente">Solo incidentes</option>
+        </select>
+      </div>
+
+      <div style="display:flex;align-items:center;gap:8px;font-size:13.5px;margin-bottom:6px">
+        <input type="checkbox" id="tgNotifyResolve" style="width:15px;height:15px;accent-color:var(--brand)">
+        <label for="tgNotifyResolve">Notificar a supervisores cuando se resuelve una novedad</label>
+      </div>
+
+      <div class="tg-actions">
+        <button class="btn-tg-save" onclick="guardarTg()"><i class="ti ti-device-floppy"></i> Guardar</button>
+        <button class="btn-tg-test" onclick="probarTg()"><i class="ti ti-send"></i> Probar envío</button>
+        <button class="btn-tg-clear" onclick="limpiarTg()">Limpiar todo</button>
+      </div>
+
+      <div class="tg-help">
+        <strong>¿Cómo configurarlo?</strong>
+        <ol>
+          <li>Creá el bot con <a href="https://t.me/BotFather" target="_blank">@BotFather</a> → <code>/newbot</code> → copiá el Token</li>
+          <li>Cada persona debe buscar tu bot en Telegram y tocar <strong>START</strong></li>
+          <li>Para obtener el Chat ID: <a href="https://t.me/userinfobot" target="_blank">@userinfobot</a> → mandá un mensaje → te devuelve el número</li>
+          <li>Completá nombre y Chat ID por cada persona según su rol</li>
+        </ol>
+      </div>
+    </div>
+
+    <!-- SEARCH -->
+    <div class="search-bar" id="searchBarWrap">
+      <i class="ti ti-search"></i>
+      <input type="text" id="searchInput" placeholder="Buscar…" oninput="renderActivo()">
+    </div>
+
+    <div id="mainList"></div>
+  </div>
+
+  <!-- SIDEBAR -->
+  <aside class="sidebar-panel">
+    <div class="panel-title"><i class="ti ti-chart-bar"></i> Resumen del día</div>
+    <div class="stats-grid">
+      <div class="stat-cell"><span class="stat-num" id="st-total">0</span><span class="stat-label">Total</span></div>
+      <div class="stat-cell"><span class="stat-num" id="st-pend">0</span><span class="stat-label">Pendientes</span></div>
+      <div class="stat-cell"><span class="stat-num" id="st-res">0</span><span class="stat-label">Resueltos</span></div>
+      <div class="stat-cell"><span class="stat-num" id="st-alta">0</span><span class="stat-label">Alta prior.</span></div>
+    </div>
+
+    <div class="date-nav">
+      <label>Filtrar por fecha</label>
+      <input type="date" id="fechaFiltro" onchange="renderActivo()">
+      <button class="btn-hoy" onclick="irHoy()"><i class="ti ti-calendar-today"></i> Ir a hoy</button>
+    </div>
+
+    <div class="panel-title"><i class="ti ti-filter"></i> Tipo</div>
+    <ul class="filter-list" id="filterList">
+      <li class="active" data-tipo="todos" onclick="setFiltro('todos')"><span class="fi-label"><i class="ti ti-layout-list"></i> Todos</span><span class="filter-count" id="fc-todos">0</span></li>
+      <li data-tipo="incidente" onclick="setFiltro('incidente')"><span class="fi-label"><i class="ti ti-alert-triangle"></i> Incidentes</span><span class="filter-count" id="fc-incidente">0</span></li>
+      <li data-tipo="nota" onclick="setFiltro('nota')"><span class="fi-label"><i class="ti ti-note"></i> Notas</span><span class="filter-count" id="fc-nota">0</span></li>
+      <li data-tipo="turno" onclick="setFiltro('turno')"><span class="fi-label"><i class="ti ti-replace"></i> Turno</span><span class="filter-count" id="fc-turno">0</span></li>
+      <li data-tipo="mantenimiento" onclick="setFiltro('mantenimiento')"><span class="fi-label"><i class="ti ti-tool"></i> Mantenimiento</span><span class="filter-count" id="fc-mantenimiento">0</span></li>
+      <li data-tipo="visita" onclick="setFiltro('visita')"><span class="fi-label"><i class="ti ti-user-check"></i> Visitas</span><span class="filter-count" id="fc-visita">0</span></li>
+      <li data-tipo="limpieza" onclick="setFiltro('limpieza')"><span class="fi-label"><i class="ti ti-sparkles"></i> Limpieza</span><span class="filter-count" id="fc-limpieza">0</span></li>
+    </ul>
+
+    <div class="export-area">
+      <button class="btn-tg-toggle" id="btnTgToggle" onclick="pedirPasswordTg()">
+        <span class="tg-dot-sm"></span><i class="ti ti-brand-telegram"></i> Notificaciones Telegram
+      </button>
+      <button class="btn-export" onclick="exportarCSV()"><i class="ti ti-download"></i> Exportar CSV</button>
+    </div>
+  </aside>
+</div>
+
+<!-- MODAL NUEVA NOVEDAD -->
+<div class="modal-backdrop" id="modalBackdrop">
+  <div class="modal">
+    <div class="modal-header">
+      <div class="modal-title" id="modalTitulo">Nueva Novedad</div>
+      <button class="modal-close" onclick="cerrarModal()"><i class="ti ti-x"></i></button>
+    </div>
+    <input type="hidden" id="editId">
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Tipo *</label>
+        <select class="form-control" id="fTipo" onchange="onTipoChange()">
+          <option value="">Seleccionar...</option>
+          <option value="incidente">⚠️ Incidente</option>
+          <option value="nota">📝 Nota de turno</option>
+          <option value="turno">🔄 Cambio de turno</option>
+          <option value="mantenimiento">🔧 Mantenimiento</option>
+          <option value="visita">👤 Visita</option>
+          <option value="limpieza">✨ Limpieza de habitaciones</option>
+        </select>
+      </div>
+      <div class="form-group">
+        <label class="form-label">Prioridad *</label>
+        <select class="form-control" id="fPrioridad">
+          <option value="baja">🟢 Baja</option>
+          <option value="media" selected>🟡 Media</option>
+          <option value="alta">🔴 Alta</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="form-group" id="fTituloWrap">
+      <label class="form-label">Título *</label>
+      <input type="text" class="form-control" id="fTitulo" placeholder="Ej: Fuga de agua piso 2">
+    </div>
+
+    <div class="form-group" id="fDescWrap">
+      <label class="form-label">Descripción *</label>
+      <textarea class="form-control" id="fDescripcion" placeholder="Detallá la situación…"></textarea>
+    </div>
+
+    <!-- SELECTOR HABITACIONES (limpieza) -->
+    <div class="form-group hidden" id="fHabWrap">
+      <label class="form-label">Habitaciones a limpiar *</label>
+      <div class="rooms-selector" id="roomSelector"></div>
+      <div class="room-add-row">
+        <input type="text" id="newRoomInput" placeholder="Nro. habitación" onkeydown="if(event.key==='Enter')addRoomBtn()">
+        <button onclick="addRoomBtn()"><i class="ti ti-plus"></i> Agregar</button>
+      </div>
+    </div>
+
+    <div class="form-row">
+      <div class="form-group">
+        <label class="form-label">Recepcionista *</label>
+        <input type="text" class="form-control" id="fAutor" placeholder="Tu nombre">
+      </div>
+      <div class="form-group">
+        <label class="form-label">Turno</label>
+        <select class="form-control" id="fTurno">
+          <option value="Mañana">🌅 Mañana</option>
+          <option value="Tarde">🌆 Tarde</option>
+          <option value="Noche">🌙 Noche</option>
+        </select>
+      </div>
+    </div>
+
+    <div class="modal-footer">
+      <button class="btn-cancel" onclick="cerrarModal()">Cancelar</button>
+      <button class="btn-submit" onclick="guardarNovedad()"><i class="ti ti-device-floppy"></i> Guardar</button>
+    </div>
+  </div>
+</div>
+
+<!-- MODAL PASSWORD -->
+<div class="modal-backdrop" id="pwdBackdrop">
+  <div class="pwd-modal">
+    <i class="ti ti-shield-lock"></i>
+    <h3>Acceso restringido</h3>
+    <p>Ingresá la contraseña para acceder a la configuración de Telegram</p>
+    <input type="password" id="pwdInput" placeholder="••••••••" onkeydown="if(event.key==='Enter')verificarPwd()">
+    <div class="pwd-error" id="pwdError">Contraseña incorrecta</div>
+    <button class="btn-pwd" onclick="verificarPwd()">Ingresar</button>
+    <br><br>
+    <button class="btn-cancel" onclick="document.getElementById('pwdBackdrop').classList.remove('open')" style="width:100%;justify-content:center">Cancelar</button>
+  </div>
+</div>
+
+<div class="toast" id="toast"></div>
+
+<script>
+// ════════════════════════════════════════
+//  STORAGE
+// ════════════════════════════════════════
+const STORAGE_KEY = 'novedades_v3';
+const TG_KEY      = 'tg_config_v2';
+const ROOMS_KEY   = 'rooms_list_v1';
+const TG_PWD      = 'Maxiproo';
+
+let filtroTipo  = 'todos';
+let activeTab   = 'novedades';
+let editandoId  = null;
+let selectedRooms = [];
+
+function getData(){ try{ return JSON.parse(localStorage.getItem(STORAGE_KEY))||[]; }catch{ return []; } }
+function saveData(d){ localStorage.setItem(STORAGE_KEY, JSON.stringify(d)); }
+function getTg(){ try{ return JSON.parse(localStorage.getItem(TG_KEY))||{token:'',cuando:'siempre',notifyResolve:false,destinatarios:{supervisor:[],mantenimiento:[],limpieza:[]}}; }catch{ return {token:'',cuando:'siempre',notifyResolve:false,destinatarios:{supervisor:[],mantenimiento:[],limpieza:[]}}; } }
+function saveTg(c){ localStorage.setItem(TG_KEY, JSON.stringify(c)); }
+function getRooms(){ try{ return JSON.parse(localStorage.getItem(ROOMS_KEY))||['101','102','103','104','201','202','203']; }catch{ return ['101','102','103','104','201','202','203']; } }
+function saveRooms(r){ localStorage.setItem(ROOMS_KEY, JSON.stringify(r)); }
+
+function hoy(){ return new Date().toISOString().split('T')[0]; }
+function irHoy(){ document.getElementById('fechaFiltro').value = hoy(); renderActivo(); }
+
+// ════════════════════════════════════════
+//  RELOJ
+// ════════════════════════════════════════
+function tick(){
+  const ahora = new Date();
+  document.getElementById('clock').textContent = ahora.toLocaleDateString('es-AR',{weekday:'short',day:'2-digit',month:'short',hour:'2-digit',minute:'2-digit'});
+}
+setInterval(tick,1000); tick();
+
+// ════════════════════════════════════════
+//  TABS
+// ════════════════════════════════════════
+function cambiarTab(tab){
+  activeTab = tab;
+  document.querySelectorAll('.tab').forEach(t => t.classList.toggle('active', t.dataset.tab === tab));
+  renderActivo();
+}
+function renderActivo(){
+  if(activeTab==='novedades') renderNovedades();
+  else if(activeTab==='limpieza') renderLimpieza();
+  else if(activeTab==='mantenimiento') renderMantenimiento();
+}
+
+// ════════════════════════════════════════
+//  RENDER NOVEDADES
+// ════════════════════════════════════════
+function renderNovedades(){
+  const data = getData();
+  const busq = (document.getElementById('searchInput').value||'').toLowerCase();
+  const fecha = document.getElementById('fechaFiltro').value;
+
+  let filtrados = data.filter(n=>{
+    if(filtroTipo!=='todos' && n.tipo!==filtroTipo) return false;
+    if(fecha && n.fecha!==fecha) return false;
+    if(busq){ const t=(n.titulo+n.descripcion+n.autor+n.tipo).toLowerCase(); if(!t.includes(busq)) return false; }
+    return true;
+  });
+  filtrados.sort((a,b)=>new Date(b.fechaHora)-new Date(a.fechaHora));
+
+  // stats
+  const fStats = fecha||hoy();
+  const delDia = data.filter(n=>n.fecha===fStats);
+  document.getElementById('st-total').textContent = delDia.length;
+  document.getElementById('st-pend').textContent  = delDia.filter(n=>!n.resuelto).length;
+  document.getElementById('st-res').textContent   = delDia.filter(n=>n.resuelto).length;
+  document.getElementById('st-alta').textContent  = delDia.filter(n=>n.prioridad==='alta').length;
+
+  const base = fecha ? data.filter(n=>n.fecha===fecha) : data;
+  document.getElementById('fc-todos').textContent = base.length;
+  ['incidente','nota','turno','mantenimiento','visita','limpieza'].forEach(t=>{
+    const el = document.getElementById('fc-'+t); if(el) el.textContent = base.filter(n=>n.tipo===t).length;
+  });
+
+  // badges tabs
+  const pendLimp = data.filter(n=>n.tipo==='limpieza'&&!n.resuelto);
+  const pendMant = data.filter(n=>n.tipo==='mantenimiento'&&!n.resuelto);
+  const bl = document.getElementById('badge-limpieza');
+  const bm = document.getElementById('badge-mant');
+  bl.style.display = pendLimp.length?'inline':'none'; bl.textContent = pendLimp.length;
+  bm.style.display = pendMant.length?'inline':'none'; bm.textContent = pendMant.length;
+
+  const lista = document.getElementById('mainList');
+  if(!filtrados.length){ lista.innerHTML=`<div class="empty"><i class="ti ti-inbox"></i><p>No hay novedades.</p></div>`; return; }
+
+  const porFecha={};
+  filtrados.forEach(n=>{ if(!porFecha[n.fecha]) porFecha[n.fecha]=[]; porFecha[n.fecha].push(n); });
+  lista.innerHTML = Object.entries(porFecha).sort((a,b)=>b[0].localeCompare(a[0]))
+    .map(([f,ns])=>`<div class="date-group"><div class="date-group-label">${f===hoy()?'Hoy':fmtFecha(f)} <span>${ns.length}</span></div>${ns.map(n=>cardHTML(n)).join('')}</div>`).join('');
+}
+
+// ════════════════════════════════════════
+//  RENDER LIMPIEZA (tab especial)
+// ════════════════════════════════════════
+function renderLimpieza(){
+  const data = getData().filter(n=>n.tipo==='limpieza');
+  const fecha = document.getElementById('fechaFiltro').value||hoy();
+  const delDia = data.filter(n=>n.fecha===fecha);
+  delDia.sort((a,b)=>new Date(b.fechaHora)-new Date(a.fechaHora));
+
+  const lista = document.getElementById('mainList');
+  if(!delDia.length){ lista.innerHTML=`<div class="empty"><i class="ti ti-sparkles"></i><p>No hay tareas de limpieza para esta fecha.</p></div>`; return; }
+
+  lista.innerHTML = delDia.map(n=>{
+    const rooms = n.rooms||[];
+    const limpias = rooms.filter(r=>r.limpia).length;
+    const pct = rooms.length ? Math.round(limpias/rooms.length*100) : 0;
+    const hora = n.fechaHora ? new Date(n.fechaHora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}) : '';
+    const iniciales = n.autor ? n.autor.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2) : '?';
+    return `
+    <div class="card tipo-limpieza">
+      <div class="card-header">
+        <div class="card-title-row">
+          <span class="card-title">✨ ${esc(n.titulo||'Limpieza de habitaciones')}</span>
+          <span class="badge badge-limpieza">Limpieza</span>
+          ${n.resuelto?'<span class="resolved-badge"><i class="ti ti-check"></i> Completado</span>':''}
+        </div>
+        <div class="card-meta"><i class="ti ti-clock" style="font-size:12px"></i>${hora}</div>
+      </div>
+      ${n.descripcion?`<div class="card-body">${esc(n.descripcion)}</div>`:''}
+      <div style="font-size:12.5px;color:var(--text-muted);margin-bottom:4px;font-weight:500">${limpias}/${rooms.length} habitaciones limpias</div>
+      <div class="progress-bar-wrap"><div class="progress-bar" style="width:${pct}%"></div></div>
+      <div class="rooms-grid">
+        ${rooms.map((r,i)=>`
+          <div class="room-chip ${r.limpia?'limpia':'pendiente'}" id="chip-${n.id}-${i}">
+            ${r.limpia?'<i class="ti ti-check"></i>':'<i class="ti ti-door"></i>'}
+            Hab. ${esc(r.num)}
+            ${!r.limpia?`<button class="btn-marcar-limpia" onclick="marcarHabLimpia('${n.id}',${i})" title="Marcar como limpia"><i class="ti ti-check"></i></button>`:''}
+          </div>`).join('')}
+      </div>
+      <div class="card-footer">
+        <div class="card-footer-left">
+          <span class="card-autor"><span class="avatar">${iniciales}</span>${esc(n.autor)}</span>
+          <span>Turno ${esc(n.turno)}</span>
+        </div>
+        <div class="card-actions">
+          <button class="btn-icon" title="Eliminar" onclick="eliminarNovedad('${n.id}')"><i class="ti ti-trash"></i></button>
+        </div>
+      </div>
+    </div>`;
+  }).join('');
+}
+
+// ════════════════════════════════════════
+//  RENDER MANTENIMIENTO (tab especial)
+// ════════════════════════════════════════
+function renderMantenimiento(){
+  const data = getData().filter(n=>n.tipo==='mantenimiento');
+  data.sort((a,b)=>new Date(b.fechaHora)-new Date(a.fechaHora));
+  const lista = document.getElementById('mainList');
+  if(!data.length){ lista.innerHTML=`<div class="empty"><i class="ti ti-tool"></i><p>No hay tareas de mantenimiento.</p></div>`; return; }
+  lista.innerHTML = data.map(n=>cardHTML(n)).join('');
+}
+
+// ════════════════════════════════════════
+//  CARD HTML
+// ════════════════════════════════════════
+function cardHTML(n){
+  const hora = n.fechaHora ? new Date(n.fechaHora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}) : '';
+  const iniciales = n.autor ? n.autor.split(' ').map(p=>p[0]).join('').toUpperCase().slice(0,2) : '?';
+  const tipoLabel={incidente:'Incidente',nota:'Nota de turno',turno:'Cambio de turno',mantenimiento:'Mantenimiento',visita:'Visita',limpieza:'Limpieza'};
+  const prioLabel={alta:'Alta',media:'Media',baja:'Baja'};
+  return `
+  <div class="card tipo-${n.tipo}">
+    <div class="card-header">
+      <div class="card-title-row">
+        <span class="card-title">${esc(n.titulo)}</span>
+        <span class="badge badge-${n.tipo}">${tipoLabel[n.tipo]||n.tipo}</span>
+        <span class="badge-prioridad badge-${n.prioridad}">${prioLabel[n.prioridad]||n.prioridad}</span>
+        ${n.resuelto?'<span class="resolved-badge"><i class="ti ti-check"></i> Resuelto</span>':''}
+      </div>
+      <div class="card-meta"><i class="ti ti-clock" style="font-size:12px"></i>${hora}</div>
+    </div>
+    <div class="card-body">${esc(n.descripcion)}</div>
+    <div class="card-footer">
+      <div class="card-footer-left">
+        <span class="card-autor"><span class="avatar">${iniciales}</span>${esc(n.autor)}</span>
+        <span>Turno ${esc(n.turno)}</span>
+      </div>
+      <div class="card-actions">
+        ${!n.resuelto
+          ?`<button class="btn-icon resolve" title="Marcar resuelto" onclick="toggleResuelto('${n.id}')"><i class="ti ti-check"></i></button>`
+          :`<button class="btn-icon resolve" title="Reabrir" onclick="toggleResuelto('${n.id}')"><i class="ti ti-refresh"></i></button>`}
+        <button class="btn-icon edit" title="Editar" onclick="editarNovedad('${n.id}')"><i class="ti ti-pencil"></i></button>
+        <button class="btn-icon" title="Eliminar" onclick="eliminarNovedad('${n.id}')"><i class="ti ti-trash"></i></button>
+      </div>
+    </div>
+  </div>`;
+}
+
+function esc(s){ if(!s) return ''; return String(s).replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;').replace(/"/g,'&quot;'); }
+function fmtFecha(str){ const [y,m,d]=str.split('-'); const ms=['Ene','Feb','Mar','Abr','May','Jun','Jul','Ago','Sep','Oct','Nov','Dic']; return `${d} ${ms[parseInt(m)-1]} ${y}`; }
+
+// ════════════════════════════════════════
+//  MARCAR HABITACION LIMPIA
+// ════════════════════════════════════════
+async function marcarHabLimpia(id, idx){
+  const data = getData();
+  const n = data.find(x=>x.id===id);
+  if(!n||!n.rooms) return;
+  n.rooms[idx].limpia = true;
+  const limpias = n.rooms.filter(r=>r.limpia).length;
+  const todas = n.rooms.length;
+  if(limpias===todas) n.resuelto = true;
+  saveData(data);
+  renderLimpieza();
+  showToast(`Hab. ${n.rooms[idx].num} marcada como limpia ✅`, 'success');
+
+  // Notificar a supervisores y limpieza
+  const tg = getTg();
+  const hab = n.rooms[idx].num;
+  const msg = `✅ *Habitación ${hab} lista*\n\nMarcada como limpia.\n${limpias===todas?'🎉 ¡Todas las habitaciones están limpias!':''}\nProgreso: ${limpias}/${todas} habitaciones`;
+  await enviarATodos(msg, ['supervisor','limpieza'], tg);
+
+  if(limpias===todas){
+    const msgFin = `✨ *Limpieza completada*\n\nTodas las habitaciones están limpias:\n${n.rooms.map(r=>`• Hab. ${r.num} ✅`).join('\n')}\n\n📅 ${fmtFecha(n.fecha)}`;
+    await enviarATodos(msgFin, ['supervisor'], tg);
+  }
+}
+
+// ════════════════════════════════════════
+//  MODAL NUEVA NOVEDAD
+// ════════════════════════════════════════
+function abrirModal(){
+  editandoId = null;
+  selectedRooms = [];
+  document.getElementById('editId').value = '';
+  document.getElementById('modalTitulo').textContent = 'Nueva Novedad';
+  document.getElementById('fTipo').value = '';
+  document.getElementById('fPrioridad').value = 'media';
+  document.getElementById('fTitulo').value = '';
+  document.getElementById('fDescripcion').value = '';
+  document.getElementById('fAutor').value = localStorage.getItem('ultimoAutor')||'';
+  document.getElementById('fTurno').value = 'Mañana';
+  onTipoChange();
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+function cerrarModal(){ document.getElementById('modalBackdrop').classList.remove('open'); }
+
+function onTipoChange(){
+  const tipo = document.getElementById('fTipo').value;
+  const esLimpieza = tipo==='limpieza';
+  document.getElementById('fHabWrap').classList.toggle('hidden', !esLimpieza);
+  document.getElementById('fTituloWrap').classList.toggle('hidden', esLimpieza);
+  document.getElementById('fDescWrap').classList.toggle('hidden', esLimpieza);
+  if(esLimpieza) renderRoomSelector();
+}
+
+function renderRoomSelector(){
+  const rooms = getRooms();
+  const sel = document.getElementById('roomSelector');
+  sel.innerHTML = rooms.map(r=>`<button class="room-btn ${selectedRooms.includes(r)?'selected':''}" onclick="toggleRoom('${r}')">${r}</button>`).join('');
+}
+
+function toggleRoom(r){
+  if(selectedRooms.includes(r)) selectedRooms = selectedRooms.filter(x=>x!==r);
+  else selectedRooms.push(r);
+  renderRoomSelector();
+}
+
+function addRoomBtn(){
+  const inp = document.getElementById('newRoomInput');
+  const v = inp.value.trim();
+  if(!v){ showToast('Ingresá un número de habitación.','error'); return; }
+  const rooms = getRooms();
+  if(!rooms.includes(v)){ rooms.push(v); saveRooms(rooms); }
+  if(!selectedRooms.includes(v)) selectedRooms.push(v);
+  inp.value='';
+  renderRoomSelector();
+}
+
+function editarNovedad(id){
+  const data = getData();
+  const n = data.find(x=>x.id===id);
+  if(!n) return;
+  editandoId = id;
+  selectedRooms = (n.rooms||[]).map(r=>r.num);
+  document.getElementById('modalTitulo').textContent = 'Editar Novedad';
+  document.getElementById('fTipo').value = n.tipo;
+  document.getElementById('fPrioridad').value = n.prioridad;
+  document.getElementById('fTitulo').value = n.titulo||'';
+  document.getElementById('fDescripcion').value = n.descripcion||'';
+  document.getElementById('fAutor').value = n.autor;
+  document.getElementById('fTurno').value = n.turno;
+  onTipoChange();
+  document.getElementById('modalBackdrop').classList.add('open');
+}
+
+async function guardarNovedad(){
+  const tipo = document.getElementById('fTipo').value;
+  const prioridad = document.getElementById('fPrioridad').value;
+  const autor = document.getElementById('fAutor').value.trim();
+  const turno = document.getElementById('fTurno').value;
+  const esLimpieza = tipo==='limpieza';
+  const titulo = esLimpieza ? 'Limpieza de habitaciones' : document.getElementById('fTitulo').value.trim();
+  const descripcion = esLimpieza ? '' : document.getElementById('fDescripcion').value.trim();
+
+  if(!tipo||!autor){ showToast('Completá los campos obligatorios.','error'); return; }
+  if(!esLimpieza && (!titulo||!descripcion)){ showToast('Completá título y descripción.','error'); return; }
+  if(esLimpieza && selectedRooms.length===0){ showToast('Seleccioná al menos una habitación.','error'); return; }
+
+  localStorage.setItem('ultimoAutor', autor);
+  const data = getData();
+  const ahora = new Date();
+
+  if(editandoId){
+    const idx = data.findIndex(x=>x.id===editandoId);
+    if(idx!==-1){
+      const prev = data[idx];
+      if(esLimpieza){
+        const prevNums = (prev.rooms||[]).map(r=>r.num);
+        const newRooms = selectedRooms.map(r=>({ num:r, limpia: prev.rooms?.find(x=>x.num===r)?.limpia||false }));
+        data[idx]={...prev,tipo,prioridad,titulo,descripcion,autor,turno,rooms:newRooms};
+      } else {
+        data[idx]={...prev,tipo,prioridad,titulo,descripcion,autor,turno};
+      }
+    }
+    showToast('Novedad actualizada.','success');
+  } else {
+    const rooms = esLimpieza ? selectedRooms.map(r=>({num:r,limpia:false})) : undefined;
+    const nueva={
+      id:Date.now().toString(),tipo,prioridad,titulo,descripcion,autor,turno,
+      fecha:ahora.toISOString().split('T')[0],fechaHora:ahora.toISOString(),
+      resuelto:false, rooms
+    };
+    data.unshift(nueva);
+    showToast('Novedad guardada.','success');
+    await notificarTelegram(nueva);
+  }
+
+  saveData(data);
+  cerrarModal();
+  renderActivo();
+}
+
+function toggleResuelto(id){
+  const data = getData();
+  const n = data.find(x=>x.id===id);
+  if(n){
+    n.resuelto=!n.resuelto;
+    saveData(data);
+    renderActivo();
+    showToast(n.resuelto?'Marcado como resuelto.':'Reabierto.','success');
+    if(n.resuelto){
+      const tg=getTg();
+      if(tg.notifyResolve){
+        const msg=`✅ *Novedad resuelta*\n\n*${esc(n.titulo)}*\nTipo: ${n.tipo} | ${n.autor}`;
+        enviarATodos(msg,['supervisor'],tg);
+      }
+    }
+  }
+}
+
+function eliminarNovedad(id){
+  if(!confirm('¿Eliminar esta novedad?')) return;
+  let data=getData().filter(x=>x.id!==id);
+  saveData(data);
+  renderActivo();
+  showToast('Eliminada.','');
+}
+
+function setFiltro(tipo){
+  filtroTipo=tipo;
+  document.querySelectorAll('.filter-list li').forEach(li=>li.classList.toggle('active',li.dataset.tipo===tipo));
+  renderActivo();
+}
+
+// ════════════════════════════════════════
+//  TELEGRAM
+// ════════════════════════════════════════
+async function notificarTelegram(novedad){
+  const tg = getTg();
+  if(!tg.token) return;
+
+  const emojis={incidente:'⚠️',nota:'📝',turno:'🔄',mantenimiento:'🔧',visita:'👤',limpieza:'✨'};
+  const prio={alta:'🔴 ALTA',media:'🟡 MEDIA',baja:'🟢 BAJA'};
+  const hora = new Date().toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'});
+  const fecha = fmtFecha(novedad.fecha);
+
+  let msg='';
+  const roles=['supervisor'];
+
+  if(novedad.tipo==='limpieza'){
+    const listaHabs = (novedad.rooms||[]).map(r=>`• Hab. ${r.num}`).join('\n');
+    msg=`✨ *Nueva tarea de limpieza*\n\n*Habitaciones a limpiar:*\n${listaHabs}\n\n👤 Asignado por: ${novedad.autor}\n🕐 Turno: ${novedad.turno}\n📅 ${fecha} ${hora}`;
+    roles.push('limpieza');
+  } else if(novedad.tipo==='mantenimiento'){
+    msg=`${emojis.mantenimiento} *Nuevo reporte de mantenimiento*\n\n*${novedad.titulo}*\n${novedad.descripcion}\n\n⚡ Prioridad: ${prio[novedad.prioridad]}\n👤 ${novedad.autor} | Turno ${novedad.turno}\n📅 ${fecha} ${hora}`;
+    roles.push('mantenimiento');
+  } else {
+    // filtro de prioridad para supervisores
+    const cuando = tg.cuando||'siempre';
+    if(cuando==='alta' && novedad.prioridad!=='alta') return;
+    if(cuando==='alta_media' && !['alta','media'].includes(novedad.prioridad)) return;
+    if(cuando==='incidente' && novedad.tipo!=='incidente') return;
+    msg=`${emojis[novedad.tipo]||'📋'} *Nueva novedad*\n\n*${novedad.titulo}*\n${novedad.descripcion}\n\nTipo: ${novedad.tipo} | Prioridad: ${prio[novedad.prioridad]}\n👤 ${novedad.autor} | Turno ${novedad.turno}\n📅 ${fecha} ${hora}`;
+  }
+
+  await enviarATodos(msg, roles, tg);
+}
+
+async function enviarATodos(msg, roles, tg){
+  if(!tg||!tg.token) return;
+  const dest = tg.destinatarios||{};
+  const ids=[];
+  roles.forEach(rol=>{ (dest[rol]||[]).forEach(d=>{ if(d.chatId&&d.chatId.trim()) ids.push(d.chatId.trim()); }); });
+  const unicos=[...new Set(ids)];
+  for(const chatId of unicos){
+    try{
+      await fetch(`https://api.telegram.org/bot${tg.token}/sendMessage`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({chat_id:chatId,text:msg,parse_mode:'Markdown'})
+      });
+    }catch(e){ console.warn('TG error',e); }
+  }
+}
+
+// ════════════════════════════════════════
+//  CONFIG TG UI
+// ════════════════════════════════════════
+function pedirPasswordTg(){
+  document.getElementById('pwdInput').value='';
+  document.getElementById('pwdError').style.display='none';
+  document.getElementById('pwdBackdrop').classList.add('open');
+  setTimeout(()=>document.getElementById('pwdInput').focus(),100);
+}
+
+function verificarPwd(){
+  const v = document.getElementById('pwdInput').value;
+  if(v===TG_PWD){
+    document.getElementById('pwdBackdrop').classList.remove('open');
+    toggleTgPanel();
+  } else {
+    document.getElementById('pwdError').style.display='block';
+    document.getElementById('pwdInput').value='';
+  }
+}
+
+function toggleTgPanel(){
+  const panel = document.getElementById('tgPanel');
+  panel.classList.toggle('hidden');
+  if(!panel.classList.contains('hidden')) cargarUITg();
+}
+
+function cargarUITg(){
+  const tg = getTg();
+  document.getElementById('tgToken').value = tg.token||'';
+  document.getElementById('tgCuando').value = tg.cuando||'siempre';
+  document.getElementById('tgNotifyResolve').checked = tg.notifyResolve||false;
+  ['supervisor','mantenimiento','limpieza'].forEach(rol=>{
+    const lista = (tg.destinatarios&&tg.destinatarios[rol])||[];
+    renderDest(rol, lista.length?lista:[{nombre:'',chatId:''}]);
+  });
+  actualizarStatusTg(tg);
+}
+
+function renderDest(rol, lista){
+  const cont = document.getElementById('dest'+rol.charAt(0).toUpperCase()+rol.slice(1));
+  if(!cont) return;
+  cont.innerHTML = lista.map((d,i)=>`
+    <div class="dest-row">
+      <input class="name-input" type="text" placeholder="Nombre" value="${esc(d.nombre||'')}" oninput="updateDest('${rol}',${i},'nombre',this.value)">
+      <input type="text" placeholder="Chat ID (ej: 123456789)" value="${esc(d.chatId||'')}" oninput="updateDest('${rol}',${i},'chatId',this.value)">
+      ${lista.length>1?`<button class="btn-rm" onclick="removeDest('${rol}',${i})"><i class="ti ti-x"></i></button>`:''}
+    </div>`).join('');
+}
+
+function updateDest(rol,idx,campo,val){
+  const tg=getTg();
+  if(!tg.destinatarios) tg.destinatarios={supervisor:[],mantenimiento:[],limpieza:[]};
+  if(!tg.destinatarios[rol]) tg.destinatarios[rol]=[];
+  if(!tg.destinatarios[rol][idx]) tg.destinatarios[rol][idx]={nombre:'',chatId:''};
+  tg.destinatarios[rol][idx][campo]=val.trim();
+  saveTg(tg);
+}
+
+function addDest(rol){
+  const tg=getTg();
+  if(!tg.destinatarios) tg.destinatarios={supervisor:[],mantenimiento:[],limpieza:[]};
+  if(!tg.destinatarios[rol]) tg.destinatarios[rol]=[];
+
+  tg.destinatarios[rol].push({nombre:'',chatId:''});
+  saveTg(tg);
+  renderDest(rol, tg.destinatarios[rol]);
+}
+
+function removeDest(rol,idx){
+  const tg=getTg();
+  tg.destinatarios[rol].splice(idx,1);
+  if(!tg.destinatarios[rol].length) tg.destinatarios[rol]=[{nombre:'',chatId:''}];
+  saveTg(tg);
+  renderDest(rol,tg.destinatarios[rol]);
+}
+
+function guardarTg(){
+  const token = document.getElementById('tgToken').value.trim();
+  if(!token){ showToast('Ingresá el token del bot.','error'); return; }
+  if(!token.includes(':')){ showToast('Token inválido (debe tener formato 123:ABC...).','error'); return; }
+  const tg=getTg();
+  tg.token=token;
+  tg.cuando=document.getElementById('tgCuando').value;
+  tg.notifyResolve=document.getElementById('tgNotifyResolve').checked;
+  saveTg(tg);
+  actualizarStatusTg(tg);
+  actualizarBtnSidebar(tg);
+  showToast('Configuración guardada.','success');
+}
+
+function limpiarTg(){
+  if(!confirm('¿Limpiar toda la configuración de Telegram?')) return;
+  localStorage.removeItem(TG_KEY);
+  cargarUITg();
+  actualizarBtnSidebar({token:''});
+  showToast('Configuración limpiada.','');
+}
+
+async function probarTg(){
+  const token=document.getElementById('tgToken').value.trim();
+  if(!token){ showToast('Ingresá el token primero.','error'); return; }
+  const tg=getTg(); tg.token=token;
+  const dest=tg.destinatarios||{};
+  const todos=[...Object.values(dest)].flat().filter(d=>d.chatId&&d.chatId.trim());
+  if(!todos.length){ showToast('Agregá al menos un destinatario con Chat ID.','error'); return; }
+  showToast('Enviando prueba...','');
+  let ok=0;
+  for(const d of todos){
+    try{
+      const res=await fetch(`https://api.telegram.org/bot${token}/sendMessage`,{
+        method:'POST',headers:{'Content-Type':'application/json'},
+        body:JSON.stringify({chat_id:d.chatId.trim(),text:`✅ *Prueba exitosa* — Sistema Novel+ conectado.\n\nHola ${d.nombre||''}! Las notificaciones están activas.`,parse_mode:'Markdown'})
+      });
+      const data=await res.json();
+      if(data.ok) ok++; else showToast(`Error ${d.nombre||d.chatId}: ${data.description}`,'error');
+    }catch(e){ showToast('Error de red.','error'); }
+  }
+  if(ok>0) showToast(`Mensaje enviado a ${ok} persona${ok>1?'s':''} ✅`,'success');
+}
+
+function actualizarStatusTg(tg){
+  const badge=document.getElementById('tgStatusBadge');
+  const txt=document.getElementById('tgStatusTxt');
+  if(!badge) return;
+  const dest=tg.destinatarios||{};
+  const total=[...Object.values(dest)].flat().filter(d=>d.chatId&&d.chatId.trim()).length;
+  const ok=tg.token&&total>0;
+  badge.className='tg-status '+(ok?'ok':'off');
+  txt.textContent=ok?`Activo · ${total} destinatario${total>1?'s':''}`:'Sin configurar';
+}
+
+function actualizarBtnSidebar(tg){
+  const btn=document.getElementById('btnTgToggle');
+  if(!btn) return;
+  const dest=tg.destinatarios||{};
+  const ok=tg.token&&[...Object.values(dest)].flat().some(d=>d.chatId&&d.chatId.trim());
+  btn.classList.toggle('conectado',ok);
+}
+
+// ════════════════════════════════════════
+//  EXPORTAR CSV
+// ════════════════════════════════════════
+function exportarCSV(){
+  const data=getData();
+  const fecha=document.getElementById('fechaFiltro').value;
+  const exp=fecha?data.filter(n=>n.fecha===fecha):data;
+  if(!exp.length){ showToast('No hay datos para exportar.','error'); return; }
+  const headers=['Fecha','Hora','Tipo','Prioridad','Título','Descripción','Habitaciones','Autor','Turno','Resuelto'];
+  const rows=exp.map(n=>{
+    const hora=n.fechaHora?new Date(n.fechaHora).toLocaleTimeString('es-AR',{hour:'2-digit',minute:'2-digit'}):'';
+    const habs=(n.rooms||[]).map(r=>r.num+(r.limpia?' ✓':'')).join(', ');
+    return [n.fecha,hora,n.tipo,n.prioridad,n.titulo||'',n.descripcion||'',habs,n.autor,n.turno,n.resuelto?'Sí':'No']
+      .map(v=>`"${String(v).replace(/"/g,'""')}"`).join(',');
+  });
+  const csv=[headers.join(','),...rows].join('\n');
+  const blob=new Blob(['\uFEFF'+csv],{type:'text/csv;charset=utf-8;'});
+  const url=URL.createObjectURL(blob);
+  const a=document.createElement('a');
+  a.href=url; a.download=`novedades_${fecha||'completo'}.csv`; a.click();
+  URL.revokeObjectURL(url);
+  showToast('Exportado correctamente.','success');
+}
+
+// ════════════════════════════════════════
+//  TOAST
+// ════════════════════════════════════════
+function showToast(msg,tipo){
+  const t=document.getElementById('toast');
+  t.textContent=msg;
+  t.className='toast show'+(tipo?' '+tipo:'');
+  setTimeout(()=>t.classList.remove('show'),3000);
+}
+
+// ════════════════════════════════════════
+//  DATOS EJEMPLO
+// ════════════════════════════════════════
+function cargarEjemplos(){
+  if(getData().length>0) return;
+  const d=hoy();
+  saveData([
+    {id:'1',tipo:'incidente',prioridad:'alta',titulo:'Pérdida de agua baño piso 2',descripcion:'Se detectó pérdida. Contactado mantenimiento. Pendiente plomero.',autor:'María González',turno:'Mañana',fecha:d,fechaHora:new Date().toISOString(),resuelto:false},
+    {id:'2',tipo:'mantenimiento',prioridad:'media',titulo:'Ascensor fuera de servicio',descripcion:'OTIS realizará mantenimiento preventivo mañana 9-12 hs. Colocar cartel.',autor:'Carlos Rodríguez',turno:'Tarde',fecha:d,fechaHora:new Date(Date.now()-3600000).toISOString(),resuelto:false},
+    {id:'3',tipo:'limpieza',prioridad:'baja',titulo:'Limpieza de habitaciones',descripcion:'',autor:'Laura Pérez',turno:'Mañana',fecha:d,fechaHora:new Date(Date.now()-7200000).toISOString(),resuelto:false,rooms:[{num:'101',limpia:true},{num:'102',limpia:false},{num:'203',limpia:false}]},
+    {id:'4',tipo:'nota',prioridad:'baja',titulo:'Llave sala reuniones en recepción',descripcion:'Sr. López necesita la llave a las 15:00 hs para reunión.',autor:'Diego Fernández',turno:'Tarde',fecha:d,fechaHora:new Date(Date.now()-5000000).toISOString(),resuelto:false},
+  ]);
+}
+
+// ════════════════════════════════════════
+//  KEYBOARD / CLICK OUTSIDE
+// ════════════════════════════════════════
+document.addEventListener('keydown',e=>{
+  if(e.key==='Escape'){
+    cerrarModal();
+    document.getElementById('pwdBackdrop').classList.remove('open');
+  }
+});
+document.getElementById('modalBackdrop').addEventListener('click',e=>{
+  if(e.target===document.getElementById('modalBackdrop')) cerrarModal();
+});
+document.getElementById('pwdBackdrop').addEventListener('click',e=>{
+  if(e.target===document.getElementById('pwdBackdrop')) document.getElementById('pwdBackdrop').classList.remove('open');
+});
+
+// ════════════════════════════════════════
+//  INIT
+// ════════════════════════════════════════
+document.getElementById('fechaFiltro').value = hoy();
+cargarEjemplos();
+actualizarBtnSidebar(getTg());
+renderActivo();
+</script>
+</body>
+</html>
